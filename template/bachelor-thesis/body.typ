@@ -1,6 +1,6 @@
 // 正文起：从「导论」至附录；模板示例中的图片路径相对本文件，使用 ../images 指向 template/images
 // 引言单独维护于 intro/ 子目录（正文见 intro/content.typ，矢量图见 intro/diagrams.typ，位图见 intro/assets/）
-// 相关技术介绍单独维护于 related-tech/ 子目录（正文见 related-tech/content.typ）
+// 相关技术介绍单独维护于 related-tech/ 子目录（正文见 related-tech/content.typ，矢量图见 related-tech/diagrams.typ）
 #import "intro/content.typ": intro-part
 #import "related-tech/content.typ": related-tech-part
 
