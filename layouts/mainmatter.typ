@@ -31,7 +31,8 @@
   heading-above: auto,
   heading-below: auto,
   heading-pagebreak: (true, false),
-  heading-align: (center, auto),
+  // auto：本科生左对齐，研究生一级居中、其余随正文
+  heading-align: auto,
   // 页眉
   header-render: auto,
   header-vspace: 0em,
@@ -222,6 +223,15 @@
   } else {
     panic("This doctype has not yet been supported.")
   }
+  heading-align = if heading-align == auto {
+    if doctype == "bachelor" {
+      bachelor-heading-align
+    } else {
+      (center, auto)
+    }
+  } else {
+    heading-align
+  }
   show heading: it => {
     set text(
       font: array-at(heading-font, it.level),
@@ -232,7 +242,8 @@
         array-at(pair.at(1), it.level),
       ))),
     )
-    set par(leading: 1em, spacing: 1em)
+    // 单倍行距；段间距由段前段后 v() 控制，避免与 heading-below 重复叠加
+    set par(leading: 1em, spacing: 0pt)
     v(array-at(heading-above, it.level))
     it
     v(array-at(heading-below, it.level))
