@@ -57,6 +57,13 @@
     "STFangSong",
     "FZFangSong-Z02S",
   ),
+  // 封面校名「深圳大学」：华文行楷（Windows 一般为 STXingkai）
+  校名: (
+    "STXingkai",
+    "华文行楷",
+    "Xingkai SC",
+    "KaiTi",
+  ),
   // 等宽字体，用于代码块环境，一般可以等同于英文中的 Monospaced Font
   // 这一行分别是「Courier New（Windows 等宽英文字体）」、「思源等宽黑体（简体）」、「思源等宽黑体」、「黑体（Windows）」、「黑体（MacOS）」
   等宽: (

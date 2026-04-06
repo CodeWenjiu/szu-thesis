@@ -167,10 +167,13 @@
   } else {
     v(6pt)
     v(22pt)
-    // 封面图标
-    pad(image("../assets/vi/szu.svg", width: 200pt), left: 0.4cm)
-    v(-5pt)
+    // 校名上方再空一行（与「小初」行高相当）
+    v(字号.小初)
+    text(size: 字号.小初, font: fonts.校名)[深 圳 大 学]
   }
+
+  // 与上一段分开，避免「深圳大学」与副标题被排成同一行
+  parbreak()
 
   // 将中文之间的空格间隙从 0.25 em 调整到 0.5 em
   text(
@@ -195,8 +198,8 @@
     info-long-value("major", info.major, width: 112%), info-key("学院："),
     info-long-value("department", info.department, width: 112%), info-key("学号："),
     info-long-value("student-id", info.student-id, width: 112%), info-key("指导教师："),
-    info-long-value("supervisor", info.supervisor.at(0)), info-key("职称："),
-    info-long-value("supervisor", info.supervisor.at(1), width: 110%),
+    info-long-value("supervisor", info.supervisor.at(0), width: 112%), info-key("职称："),
+    info-long-value("supervisor", info.supervisor.at(1), width: 112%),
     // ..(if info.supervisor-ii != () {(
     //   info-key("第二导师"),
     //   info-short-value("supervisor-ii", info.supervisor-ii.at(0)),

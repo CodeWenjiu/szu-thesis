@@ -34,16 +34,16 @@
   info: (
     title: ("基于 Typst 的", "深圳大学学位论文"),
     title-en: "My Title in English",
-    grade: "20XX",
-    student-id: "1234567890",
-    author: "张三",
-    author-en: "Ming Xing",
-    department: "某学院",
-    department-en: "School of Chemistry and Chemical Engineering",
-    major: "某专业",
-    major-en: "Chemistry",
-    supervisor: ("李四", "教授"),
-    supervisor-en: "Professor My Supervisor",
+    grade: "2022",
+    student-id: "2022280542",
+    author: "林锦晖",
+    author-en: "Jinhui Lin",
+    department: "电子与信息工程学院",
+    department-en: "School of Electronic and Information Engineering",
+    major: "电子信息工程",
+    major-en: "Electronic Information Engineering",
+    supervisor: ("钟世达 ", "教授"),
+    supervisor-en: "Professor Zhong Shida",
     // supervisor-ii: ("王五", "副教授"),
     // supervisor-ii-en: "Professor My Supervisor",
     submit-date: datetime.today(),
@@ -77,10 +77,10 @@
 ]
 
 // 插图目录
-// #list-of-figures()
+#list-of-figures()
 
 // 表格目录
-// #list-of-tables()
+#list-of-tables()
 
 // 符号表（可选）
 // #notation[
