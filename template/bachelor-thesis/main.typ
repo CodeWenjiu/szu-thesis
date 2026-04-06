@@ -19,8 +19,6 @@
   abstract-en,
   bilingual-bibliography,
   outline-page,
-  list-of-figures,
-  list-of-tables,
   notation,
   acknowledgement,
 ) = documentclass(
@@ -36,12 +34,10 @@
   preface,
   outline-page,
   abstract,
-  list-of-figures,
-  list-of-tables,
 )
 
-// 正文
-#show: mainmatter
+// 正文（一级标题默认会 weak 分页；本科多章连续书写时通常不需要，故关闭）
+#show: mainmatter.with(heading-pagebreak: (false, false))
 
 #render-body(
   twoside,
