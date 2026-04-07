@@ -183,10 +183,21 @@
   } else {
     panic("This doctype has not yet been supported.")
   }
-  show heading: i-figured.reset-counters
+  // 本科生：图/表/代码块全文连续编号（不在各章重置）；硕士博士仍按章重置
+  let reset-heading-counters = if doctype == "bachelor" {
+    i-figured.reset-counters.with(level: 0)
+  } else {
+    i-figured.reset-counters
+  }
+  show heading: reset-heading-counters
   show figure: show-figure
-  // 3.4 设置 equation 的编号和假段落首行缩进
-  show math.equation.where(block: true): show-equation
+  // 3.4 设置 equation 的编号和假段落首行缩进（本科与 reset 一致：全局 (1)(2)…）
+  let show-equation-use = if doctype == "bachelor" {
+    i-figured.show-equation.with(level: 0, numbering: "(1)")
+  } else {
+    show-equation
+  }
+  show math.equation.where(block: true): show-equation-use
   // 3.5 表格表头置顶 + 不用冒号用空格分割 + 样式
   let caption-size = if doctype == "bachelor" {
     bachelor-caption-size

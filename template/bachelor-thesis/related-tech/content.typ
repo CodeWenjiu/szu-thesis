@@ -15,7 +15,7 @@
   #figure(
     related-fig-riscv-formats,
     caption: [RISC-V 基础整数指令格式类型与译码分派关系示意],
-  ) <fig:related-riscv-formats>
+  ) <related-riscv-formats>
 
   == 相关微架构技术
 
@@ -26,7 +26,7 @@
   #figure(
     related-fig-o3-blocks,
     caption: [乱序微架构中 ROB、发射队列等结构的关系示意],
-  ) <fig:related-o3-blocks>
+  ) <related-o3-blocks>
 
   == 片上存储与模型参数部署
 
@@ -35,7 +35,7 @@
   #figure(
     related-fig-sram-chip,
     caption: [片上 SRAM 与片外 DRAM 在参数部署与访存层次中的位置示意],
-  ) <fig:related-sram-chip>
+  ) <related-sram-chip>
 
   == RTL 仿真与 Verilator
 
@@ -44,7 +44,7 @@
   #figure(
     related-fig-verilator-flow,
     caption: [Verilator 将 RTL 编译为 C++ 仿真模型并在主机侧运行的流程示意],
-  ) <fig:related-verilator-flow>
+  ) <related-verilator-flow>
 
   其他常见选择包括：*Synopsys VCS* 等商业仿真器，与 UVM、断言及 sign-off 流程结合紧，适合大型 ASIC 团队，但受闭源授权约束；*Icarus Verilog*（iverilog）开源易用，大规模 RTL 上吞吐往往弱于编译为本地代码的方案。面向四值（0/1/X/Z）与 X 传播的仿真能力多用于不定态与后仿分析；本文阶段以可综合 RTL 与二值功能正确性为主，四值专项分析未纳入主路径。综合开源、性能与课题条件，选用 Verilator 主要出于：许可友好、便于复现；编译型仿真在长回归中迭代周期短；当前以功能与波形调试为主，对商业链 UVM/门级 sign-off 依赖有限；相较 VCS 受授权与场景限制、iverilog 在同等规模下通常更慢，该取舍适用于本科原型验证，若后续需产业级 sign-off 或完整四值分析，可再评估混合工具链。
 ]
