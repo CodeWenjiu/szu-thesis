@@ -197,7 +197,7 @@ $ F_n = floor(1 / sqrt(5) phi.alt^n) $
 
 == 参考文献
 
-可以像这样引用参考文献：专著#[@Hennessy2017CA]与会议论文#[@Jouppi2017TPU]。
+可以像这样引用参考文献：期刊论文#[@Hennessy2019CACM]与会议论文#[@Jouppi2017TPU]。
 
 == 代码块
 

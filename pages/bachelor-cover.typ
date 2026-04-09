@@ -13,7 +13,8 @@
   stroke-width: 1pt,
   min-title-lines: 2,
   info-inset: (x: 0pt, bottom: 1pt),
-  info-key-width: 72pt,
+  // 须容纳最长标签「指导教师：」；过窄时标签会侵入右侧下划线格
+  info-key-width: 100pt,
   info-key-font: "黑体",
   info-value-font: "楷体",
   column-gutter: 0pt,
@@ -161,26 +162,32 @@
   // 居中对齐
   set align(center)
 
-  // 匿名化处理去掉封面标识
-  if anonymous {
-    v(52pt)
-  } else {
-    v(6pt)
-    v(22pt)
-    // 校名上方再空一行（与「小初」行高相当）
-    v(字号.小初)
-    text(size: 字号.小初, font: fonts.校名)[深 圳 大 学]
+  {
+    set par(spacing: 1em)
+
+    // 匿名化处理去掉封面标识
+    if anonymous {
+      v(52pt)
+    } else {
+      v(6pt)
+      v(22pt)
+      // 校名上方再空「一行」：须与四号行高相当；勿用 v(字号.小初)（36pt），否则会远大于四号空行
+      v(字号.四号)
+      text(
+        size: 字号.小初,
+        font: "STXingkai",
+        spacing: 200%,
+      )[深 圳 大 学]
+    }
+
+    parbreak()
+
+    // 将中文之间的空格间隙从 0.25 em 调整到 0.5 em
+    text(
+      size: 字号.小一,
+      font: "SimHei",
+    )[本 科 毕 业 论 文 (设计) ]
   }
-
-  // 与上一段分开，避免「深圳大学」与副标题被排成同一行
-  parbreak()
-
-  // 将中文之间的空格间隙从 0.25 em 调整到 0.5 em
-  text(
-    size: 字号.小一,
-    font: fonts.黑体,
-    spacing: 200%,
-  )[本 科 毕 业 论 文 (设计) ]
 
   if anonymous {
     v(155pt)
@@ -210,9 +217,11 @@
     // info-long-value("submit-date", info.submit-date),
   ))
 
-  // 将提交时间至于页底
+  // 将提交时间置于页底；日期与页面底边之间留一行小初高度的空白
   v(1fr)
   set text(size: 16pt, font: 字体.宋体, top-edge: "ascender", bottom-edge: "descender")
   info.submit-date
+  v(字号.小初)
+  v(字号.三号)
 }
 

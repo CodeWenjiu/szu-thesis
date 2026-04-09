@@ -167,13 +167,42 @@
   show: show-cn-fakebold
   pagebreak()
   if doctype == "bachelor" {
+    // 参考文献标题上方：五号「一行」空白（含行距，与目录/摘要一致）
+    {
+      set text(size: 字号.五号)
+      v(1em + bachelor-leading)
+    }
     set par(first-line-indent: 0pt)
     set par(spacing: bachelor-spacing, leading: bachelor-leading)
     set text(lang: "zh", font: "KaiTi_GB2312", size: 字号.小五)
     hide(heading(level: 1, outlined: true, numbering: none, "参考文献"))
-    v(-(3em + bachelor-leading + bachelor-spacing)) // 精确调整让“标题”与隐藏的标题重合
-    text(font: "KaiTi_GB2312", size: 字号.五号, weight: "bold", "【参考文献】")
-    bibliography(title: none, full: full, style: style)
+    v(-(3em + bachelor-leading + bachelor-spacing + 1em + bachelor-leading)) // 含上方五号空行，仍与隐藏标题对齐
+    // 标题：单倍行距；段前/段后各 0.5 行（五号 em）
+    {
+      set text(size: 字号.五号, font: "KaiTi_GB2312")
+      set par(leading: 1em, spacing: 0pt, first-line-indent: 0pt)
+      v(1em)
+      text(weight: "bold", "【参考文献】")
+      v(0.5em)
+    }
+    // 条目：小五楷体 + 英文数字 Times New Roman；单倍行距；段间距半行（含行距）；两端对齐
+    {
+      set text(
+        size: 字号.小五,
+        lang: "zh",
+        font: (
+          (name: "Times New Roman", covers: "latin-in-cjk"),
+          "KaiTi_GB2312",
+        ),
+      )
+      set par(
+        first-line-indent: 0pt,
+        leading: 1em,
+        spacing: 0.5 * (1em + bachelor-leading),
+        justify: true,
+      )
+      bibliography(title: none, full: full, style: style)
+    }
   } else if doctype == "master" or doctype == "doctor" {
     show heading.where(level: 1): set block(above: master-heading-above.at(0), below: master-heading-below.at(0))
     heading(level: 1, outlined: true, "参 考 文 献", numbering: none)

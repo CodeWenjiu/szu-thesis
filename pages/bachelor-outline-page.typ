@@ -1,5 +1,6 @@
 #import "../utils/invisible-heading.typ": invisible-heading
 #import "../utils/style.typ": 字体, 字号
+#import "../utils/text-config.typ": bachelor-leading
 
 // 本科生目录生成
 #let bachelor-outline-page(
@@ -84,10 +85,9 @@
     bottom-edge: "descender",
   )
 
-  // 目录标题上方：五号字行高下空三行
+  // 目录标题上方：五号下空三行。「三行」应含行距，仅用 v(3em) 只相当于三个字高，会偏矮
   {
-    set text(size: 字号.五号)
-    v(3em)
+    v(3 * (字号.五号 + bachelor-leading))
   }
 
   v(title-above-space)

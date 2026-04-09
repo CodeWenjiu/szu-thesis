@@ -64,7 +64,7 @@
     // 摘要正文上方：小四号字高下空一行
     #{
       set text(size: 字号.小四)
-      v(1em)
+      v(1em + bachelor-leading)
     }
 
     #align(center)[

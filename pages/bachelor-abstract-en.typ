@@ -47,15 +47,19 @@
 
     #invisible-heading(level: 1, outlined: outlined, outline-title)
 
+    // 标题上方：小四一行空白（含行距）
     #{
       set text(size: 字号.小四)
-      v(1em)
+      v(1em + bachelor-leading)
     }
 
+    #set par(spacing: 0pt)
     #align(center)[
       #set text(size: 字号.小二, font: tnr, weight: "bold")
       #info-value("title-en", (("",) + info.title-en).sum())
     ]
+    #v(0.5em)
+    #set par(spacing: spacing)
 
     #set par(leading: 0.5em, spacing: 1em, justify: true)
     #strong[
