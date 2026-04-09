@@ -7,6 +7,7 @@
 #import "system-design/content.typ": system-design-part
 #import "nnu-impl/content.typ": nnu-impl-part
 #import "simulation-test/content.typ": simulation-test-part
+#import "conclusion/content.typ": conclusion-part
 
 #let render-body(
   twoside,
@@ -24,6 +25,8 @@
   #nnu-impl-part
 
   #simulation-test-part
+
+  #conclusion-part
 
   // 手动分页
   #if twoside {
