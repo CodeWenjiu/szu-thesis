@@ -24,7 +24,7 @@
       [FC2], [`128`], [`256`], [`Fc2Depth = 32768`],
       [FC3], [`10`], [`128`], [`Fc3Depth = 1280`],
     ),
-    caption: [`NnuSramDims` 权重表形状（行 × 列即 `SyncReadMem` 深 × 行宽）],
+    caption: [`NnuSramDims` 权重表形状],
   ) <nnu-sram>
 
   == 权重存储与初始化

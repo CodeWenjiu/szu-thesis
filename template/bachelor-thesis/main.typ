@@ -33,7 +33,6 @@
   decl-page,
   preface,
   outline-page,
-  abstract,
 )
 
 // 正文（一级标题默认会 weak 分页；本科多章连续书写时通常不需要，故关闭）
@@ -45,4 +44,5 @@
   acknowledgement,
   abstract-en,
   appendix,
+  abstract,
 )

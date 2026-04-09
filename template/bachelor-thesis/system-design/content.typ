@@ -60,7 +60,7 @@
 
   == 配置参数与默认规模
 
-  结构深度、分支预测表规模与 ISA 字符串等由 `NzeaConfig` 单点描述，在 Chisel 中经 `implicit config: NzeaConfig` 注入 `Core`、`Top` 及译码表生成逻辑，避免魔法数散落。`isa` 解析为 `IsaConfig` 后，决定默认是否包含 *M* 扩展、`hasWjcus0`、以及 `xlen` 等；再由 `robDepth` 等推出 `effectiveLsBufferDepth`、`lsqIdWidth`、`iqDepth` 等派生量，使缓冲深度与重命名宽度自洽。功能单元端口数（发射宽度、写回口数、ROB 访问口等）由 `FuConfig` 与扩展集合共同约束，与队列深度一并构成可调的面积—性能旋钮。下表列出常用字段的默认值，细粒度派生关系以源码为准。
+  结构深度、分支预测表规模与 ISA 字符串等由 `NzeaConfig` 单点描述，在 Chisel 中经 `implicit config: NzeaConfig` 注入 `Core`、`Top` 及译码表生成逻辑，避免常量散落。`isa` 解析为 `IsaConfig` 后，决定默认是否包含 *M* 扩展、`hasWjcus0`、以及 `xlen` 等；再由 `robDepth` 等推出 `effectiveLsBufferDepth`、`lsqIdWidth`、`iqDepth` 等派生量，使缓冲深度与重命名宽度自洽。功能单元端口数（发射宽度、写回口数、ROB 访问口等）由 `FuConfig` 与扩展集合共同约束，与队列深度一并构成可调的面积—性能旋钮。下表列出常用字段的默认值，细粒度派生关系以源码为准。
 
   #figure(
     table(

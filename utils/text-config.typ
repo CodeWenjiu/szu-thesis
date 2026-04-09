@@ -12,7 +12,7 @@
 #let bachelor-text-set = (font: 字体.宋体, size: 字号.五号, top-edge: "ascender", bottom-edge: "descender")
 #let master-text-set = (font: 字体.宋体, size: 字号.小四, top-edge: "ascender", bottom-edge: "descender")
 
-// 标题行距、段距（段前段后 0.5 行；em 相对各级标题字号）
+// 标题段前/段后：数值在 mainmatter 里于「正文字号」下执行 v()，故 0.5em ≈ 半行正文（非标题字号下的 em）
 #let bachelor-heading-above = (0.5em, 0.5em, 0.5em, 0.5em)
 #let bachelor-heading-below = (0.5em, 0.5em, 0.5em, 0.5em)
 // 本科生：一至四级标题均左对齐（一级不再居中）

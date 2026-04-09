@@ -9,10 +9,10 @@
   doctype: "bachelor",
   // 其他参数
   depth: 4,
-  title: "目　　录",
+  title: "目　录",
   outlined: false,
   title-above-space: 0pt,
-  title-down-space: 16pt,
+  title-down-space: 0pt,
   title-text-args: auto,
   // 引用页数的字体，这里用于显示 Times New Roman
   reference-font: auto,
@@ -20,7 +20,7 @@
   // 字体与字号
   font: auto,
   size: (字号.小四, 字号.小四, 字号.小四),
-  weight: ("bold", "regular", "regular"),
+  weight: ("bold", "regular", "regular"), // 研究生等沿用；本科生目录条目见下方改为全 regular
   // 垂直间距
   bachelor-above: (1em, 1em, 1em),
   bachelor-below: (1em, 1em, 1em),
@@ -42,7 +42,8 @@
     title-text-args = (font: fonts.宋体, size: 字号.三号, weight: "bold")
   }
   if doctype == "bachelor" {
-    title-text-args = (font: fonts.宋体, size: 字号.三号, weight: "bold")
+    // 目录标题「目　　录」：黑体三号加粗；目录条目：小四宋体不加粗（见 font / outline-entry-weight）
+    title-text-args = (font: fonts.黑体, size: 字号.三号, weight: "bold")
     below = bachelor-below
     above = bachelor-above
   } else if doctype == "master" or doctype == "doctor" {
@@ -56,9 +57,19 @@
   if (reference-font == auto) {
     reference-font = fonts.宋体
   }
-  // 字体与字号
+  // 字体与字号（目录条目：本科生三级均为小四宋体）
   if (font == auto) {
-    font = (fonts.黑体, fonts.宋体)
+    font = if doctype == "bachelor" {
+      (fonts.宋体, fonts.宋体, fonts.宋体)
+    } else {
+      (fonts.黑体, fonts.宋体)
+    }
+  }
+
+  let outline-entry-weight = if doctype == "bachelor" {
+    ("regular", "regular", "regular")
+  } else {
+    weight
   }
 
   // 2.  正式渲染
@@ -73,13 +84,17 @@
     bottom-edge: "descender",
   )
 
+  // 目录标题上方：五号字行高下空三行
+  {
+    set text(size: 字号.五号)
+    v(3em)
+  }
+
   v(title-above-space)
 
   {
     set align(center)
-    text(..title-text-args, title)
-    // 标记一个不可见的标题用于目录生成
-    invisible-heading(level: 1, outlined: outlined, title)
+    text(font: "SimHei", size: 字号.三号, weight: "bold", title)
   }
 
   v(title-down-space)
@@ -99,7 +114,7 @@
         text(
           font: font.at(entry.level - 1, default: font.last()),
           size: size.at(entry.level - 1, default: size.last()),
-          weight: weight.at(entry.level - 1, default: weight.last()),
+          weight: outline-entry-weight.at(entry.level - 1, default: outline-entry-weight.last()),
           {
             if entry.prefix() not in (none, []) {
               entry.prefix()

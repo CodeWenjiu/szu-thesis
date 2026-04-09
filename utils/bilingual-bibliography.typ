@@ -169,10 +169,10 @@
   if doctype == "bachelor" {
     set par(first-line-indent: 0pt)
     set par(spacing: bachelor-spacing, leading: bachelor-leading)
-    set text(lang: "zh", font: 字体.楷体, size: 字号.小五)
+    set text(lang: "zh", font: "KaiTi_GB2312", size: 字号.小五)
     hide(heading(level: 1, outlined: true, numbering: none, "参考文献"))
     v(-(3em + bachelor-leading + bachelor-spacing)) // 精确调整让“标题”与隐藏的标题重合
-    text(font: 字体.楷体, size: 字号.五号, weight: "bold", "参考文献")
+    text(font: "KaiTi_GB2312", size: 字号.五号, weight: "bold", "【参考文献】")
     bibliography(title: none, full: full, style: style)
   } else if doctype == "master" or doctype == "doctor" {
     show heading.where(level: 1): set block(above: master-heading-above.at(0), below: master-heading-below.at(0))

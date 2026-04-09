@@ -13,8 +13,10 @@
   info: (:),
   // 其他参数
   keywords: (),
-  outline-title: "中文摘要",
+  outline-title: "摘要（关键字）",
   outlined: false,
+  /// 为 true 时不插入页首分页（用于摘要作为 mainmatter 首页、接在目录之后时）
+  skip-leading-pagebreak: false,
   anonymous-info-keys: ("author", "supervisor", "supervisor-ii"),
   leading: bachelor-leading,
   spacing: bachelor-spacing,
@@ -49,7 +51,9 @@
   // 4.  正式渲染
   [
     #show: show-cn-fakebold
-    #pagebreak(weak: true, to: if twoside { "odd" })
+    #if not skip-leading-pagebreak {
+      pagebreak(weak: true, to: if twoside { "odd" })
+    }
     #set text(..bachelor-text-set)
     #set par(leading: leading, spacing: spacing, justify: true)
     #show heading: it => {}
@@ -57,40 +61,42 @@
     // 标记一个不可见的标题用于目录生成
     #invisible-heading(level: 1, outlined: outlined, outline-title)
 
+    // 摘要正文上方：小四号字高下空一行
+    #{
+      set text(size: 字号.小四)
+      v(1em)
+    }
+
     #align(center)[
-      #set text(size: 字号.小二, font: 字体.黑体, weight: "bold")
-      #double-underline[深圳大学本科生毕业论文（设计、作品）中文摘要]
+      #set text(size: 字号.小二, font: "STZhongsong", weight: "bold")
+      #info-value("title", (("",) + info.title).sum())
     ]
 
-    #strong[题目：]#info-value("title", (("",) + info.title).sum())
+    #align(center)[
+      #set text(size: 字号.五号, font: "KaiTi_GB2312")
+      #info-value("title", info.department+"（"+info.major+"）  "+info.author)
+    ]
 
-    #strong[院系：]#info-value("department", info.department)
+    #align(center)[
+      #set text(size: 字号.五号, font: "KaiTi_GB2312")
+      #info-value("title", "学号："+info.student-id)
+    ]
 
-    #strong[专业：]#info-value("major", info.major)
-
-    #strong[本科生姓名：]#info-value("author", info.author)
-
-    #strong[指导教师（姓名、职称）：]#info-value(
-      "supervisor",
-      info.supervisor.at(0) + info.supervisor.at(1),
-    ) #(
-      if info.supervisor-ii != () [#h(1em) #info-value(
-          "supervisor-ii",
-          info.supervisor-ii.at(0) + info.supervisor-ii.at(1),
-        )]
-    )
-
-    #strong[【摘要：】]
-
-    #[
-      #set par(first-line-indent: (amount: 2em, all: true))
-      #set text(size: 字号.五号)
+    #set par(leading: 0.5em, spacing: 1em, justify: true)
+    #strong[
+      #set text(size: 字号.小四, font: "KaiTi_GB2312")
+    【摘要】] #[
+      #set text(size: 字号.五号, font: "KaiTi_GB2312")
       #body
     ]
 
     #v(1em)
 
-    #strong[【关键词：】]
-    #text(size: 字号.五号, (("",) + keywords.intersperse("；")).sum())
+    #strong[
+      #set text(size: 字号.小四, font: "KaiTi_GB2312")
+    【关键词】] #[
+      #set text(size: 字号.五号, font: "KaiTi_GB2312")
+      #(("",) + keywords.intersperse("；")).sum()
+    ]
   ]
 }

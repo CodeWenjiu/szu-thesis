@@ -57,6 +57,15 @@
     "STFangSong",
     "FZFangSong-Z02S",
   ),
+  // 华文中宋（摘要标题等；Windows 一般为 STZhongsong）
+  华文中宋: (
+    (name: "Times New Roman", covers: "latin-in-cjk"),
+    "STZhongsong",
+    "华文中宋",
+    "STZhongsong Regular",
+    "SimSun",
+    "Source Han Serif SC",
+  ),
   // 封面校名「深圳大学」：华文行楷（Windows 一般为 STXingkai）
   校名: (
     "STXingkai",

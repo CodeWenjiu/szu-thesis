@@ -56,8 +56,14 @@
   ..args,
   it,
 ) = {
+  // 正文页码：本科生页脚为「第N页」；目录/引用仍为阿拉伯数字（Typst 单参 vs 双参）
+  let body-page-numbering = if doctype == "bachelor" {
+    numbly("{1}", "第{1}页")
+  } else {
+    "1"
+  }
   // 0.  标志前言结束
-  set page(numbering: "1")
+  set page(numbering: body-page-numbering)
 
   // 1.  默认参数
   fonts = 字体 + fonts
@@ -243,35 +249,38 @@
   } else {
     heading-align
   }
+  // 4.3 标题：字体段前后 + 分页 + 对齐（合并为一条，便于 <outline-only> 整段用 hide 不占版心）
+  // 段前/段后的 v() 须在「正文字号」下计量：若在 set text(三号…) 之后 v(0.5em)，em 相对标题字会远大于「半行正文」。
   show heading: it => {
-    set text(
-      font: array-at(heading-font, it.level),
-      size: array-at(heading-size, it.level),
-      weight: array-at(heading-weight, it.level),
-      ..unpairs(heading-text-args-lists.map(pair => (
-        pair.at(0),
-        array-at(pair.at(1), it.level),
-      ))),
-    )
-    // 单倍行距；段间距由段前段后 v() 控制，避免与 heading-below 重复叠加
-    set par(leading: 1em, spacing: 0pt)
-    v(array-at(heading-above, it.level))
-    it
-    v(array-at(heading-below, it.level))
-  }
-  // 4.3 标题居中与自动换页
-  show heading: it => {
-    if (array-at(heading-pagebreak, it.level)) {
-      // 如果打上了 no-auto-pagebreak 标签，则不自动换页
-      if ("label" not in it.fields() or str(it.label) != "no-auto-pagebreak") {
-        pagebreak(weak: true)
-      }
-    }
-    if (array-at(heading-align, it.level) != auto) {
-      set align(array-at(heading-align, it.level))
-      it
+    let outline-only = "label" in it.fields() and str(it.label) == "outline-only"
+    if outline-only {
+      hide(it)
     } else {
-      it
+      if (array-at(heading-pagebreak, it.level)) {
+        if ("label" not in it.fields() or str(it.label) != "no-auto-pagebreak") {
+          pagebreak(weak: true)
+        }
+      }
+      set text(..text-args)
+      v(array-at(heading-above, it.level))
+      set text(
+        font: array-at(heading-font, it.level),
+        size: array-at(heading-size, it.level),
+        weight: array-at(heading-weight, it.level),
+        ..unpairs(heading-text-args-lists.map(pair => (
+          pair.at(0),
+          array-at(pair.at(1), it.level),
+        ))),
+      )
+      set par(leading: 1em, spacing: 0pt)
+      if (array-at(heading-align, it.level) != auto) {
+        set align(array-at(heading-align, it.level))
+        it
+      } else {
+        it
+      }
+      set text(..text-args)
+      v(array-at(heading-below, it.level))
     }
   }
   set heading()
@@ -286,8 +295,22 @@
     line(length: 100%, stroke: 1pt)
   }
 
-  let bachelor-header = context {
-    ""
+  // 正文起（含中文摘要页）：页眉为「深圳大学本科毕业论文——论文题目」+ 下划线
+  let bachelor-header = {
+    let title-raw = info.at("title", default: ("深圳大学学位论文",))
+    let title-str = if type(title-raw) == array {
+      (("",) + title-raw).sum()
+    } else {
+      str(title-raw)
+    }
+    set par(leading: 0pt, spacing: 0pt)
+    block(width: 100%)[
+      #align(center)[
+        #text(font: fonts.宋体, size: 字号.小五)[深圳大学本科毕业论文——#title-str]
+      ]
+      #v(3pt)
+      #line(length: 100%, stroke: 0.75pt)
+    ]
   }
 
   let header = if header-render == auto or header-render == true {
@@ -302,7 +325,7 @@
     ""
   }
 
-  set page(paper: "a4", numbering: "1", header: header)
+  set page(paper: "a4", numbering: body-page-numbering, header: header)
 
   counter(page).update(1)
 

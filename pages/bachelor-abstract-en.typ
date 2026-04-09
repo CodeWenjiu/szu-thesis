@@ -1,100 +1,77 @@
 #import "../utils/custom-cuti.typ": *
 #import "../utils/style.typ": 字体, 字号
-#import "../utils/double-underline.typ": double-underline
 #import "../utils/invisible-heading.typ": invisible-heading
 #import "../utils/text-config.typ": *
 
-// 本科生英文摘要页
+// 本科生英文摘要页：标题小二 Times New Roman 加粗；无学院/学号行；摘要与关键词五号 Times New Roman
 #let bachelor-abstract-en(
-  // documentclass 传入的参数
   anonymous: false,
   twoside: false,
   fonts: (:),
   info: (:),
-  // 其他参数
   keywords: (),
-  outline-title: "ABSTRACT",
+  outline-title: "Abstract(Key words)",
   outlined: false,
+  skip-leading-pagebreak: false,
   anonymous-info-keys: ("author-en", "supervisor-en", "supervisor-ii-en"),
   leading: bachelor-leading,
   spacing: bachelor-spacing,
   body,
 ) = {
-  // 1.  默认参数
   fonts = 字体 + fonts
   info = (
-    (
-      title-en: "SZU Thesis Template for Typst",
-      author-en: "Zhang San",
-      department-en: "XX Department",
-      major-en: "XX Major",
-      supervisor-en: "Professor Li Si",
-    )
+    (title-en: "SZU Thesis Template",)
       + info
   )
 
-  // 2.  对参数进行处理
-  // 2.1 如果是字符串，则使用换行符将标题分隔为列表
   if type(info.title-en) == str {
     info.title-en = info.title-en.split("\n")
   }
 
-  // 3.  内置辅助函数
   let info-value(key, body) = {
     if (not anonymous or (key not in anonymous-info-keys)) {
       body
     }
   }
 
-  // 4.  正式渲染
+  let tnr = "Times New Roman"
+
   [
     #show: show-cn-fakebold
-    #pagebreak(weak: true, to: if twoside { "odd" })
-
+    #if not skip-leading-pagebreak {
+      pagebreak(weak: true, to: if twoside { "odd" })
+    }
     #set text(..bachelor-text-set)
-    #set par(
-      leading: leading,
-      spacing: spacing,
-      justify: true,
-      first-line-indent: 0em,
-    )
+    #set par(leading: leading, spacing: spacing, justify: true)
     #show heading: it => {}
 
-    // 标记一个不可见的标题用于目录生成
     #invisible-heading(level: 1, outlined: outlined, outline-title)
 
+    #{
+      set text(size: 字号.小四)
+      v(1em)
+    }
+
     #align(center)[
-      #set text(size: 字号.小二, font: 字体.黑体, weight: "bold")
-      #double-underline[深圳大学本科生毕业论文（设计、作品）英文摘要]
+      #set text(size: 字号.小二, font: tnr, weight: "bold")
+      #info-value("title-en", (("",) + info.title-en).sum())
     ]
 
-    #strong[Thesis:] #info-value("title-en", (("",) + info.title-en).sum())
-
-    #strong[Department:] #info-value("department-en", info.department-en)
-
-    #strong[Specialisation:] #info-value("major-en", info.major-en)
-
-    #strong[Undergraduate:] #info-value("author-en", info.author-en)
-
-    #strong[Mentor:] #info-value("supervisor-en", info.supervisor-en) #(
-      if info.supervisor-ii-en != "" [#h(1em) #info-value(
-          "supervisor-ii-en",
-          info.supervisor-ii-en,
-        )]
-    )
-
-    #strong[【Abstract】:]
-
-    #[
-      #set par(first-line-indent: (amount: 2em, all: true))
-      #set text(size: 字号.五号)
-
+    #set par(leading: 0.5em, spacing: 1em, justify: true)
+    #strong[
+      #set text(size: 字号.小四, font: tnr, weight: "bold")
+    【Abstract】] #[
+      #set text(size: 字号.五号, font: tnr)
       #body
     ]
 
     #v(1em)
 
-    #strong[【Keywords】:]
-    #text(size: 字号.五号, (("",) + keywords.intersperse("; ")).sum())
+    #strong[
+      #set text(size: 字号.小四, font: tnr, weight: "bold")
+    【Keywords】] #[
+      #set text(size: 字号.五号, font: tnr)
+      #(("",) + keywords.intersperse("; ")).sum()
+    ]
   ]
 }
