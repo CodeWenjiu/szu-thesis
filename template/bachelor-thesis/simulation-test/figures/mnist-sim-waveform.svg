@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200">
+  <rect width="720" height="200" fill="#fafafa" stroke="#333" stroke-width="2"/>
+  <text x="360" y="48" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#222">
+    PLACEHOLDER: MNIST / NNU simulation waveform
+  </text>
+  <text x="360" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#444">
+    Export from GTKWave (or your viewer) and replace this file; keep name mnist-sim-waveform.svg
+  </text>
+  <text x="360" y="118" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#555">
+    Suggested: clock, reset, NNU state / inferPhase, custom-op valid, ROB handshake
+  </text>
+  <line x1="40" y1="150" x2="680" y2="150" stroke="#999" stroke-width="1"/>
+  <text x="360" y="175" text-anchor="middle" font-family="monospace" font-size="11" fill="#777">
+    simulation-test/figures/mnist-sim-waveform.svg
+  </text>
+</svg>

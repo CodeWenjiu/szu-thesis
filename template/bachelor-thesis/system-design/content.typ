@@ -49,7 +49,7 @@
 
   `Core` 将乱序前端、整数执行簇、访存子系统与退休路径显式划分，并在模块边界上固定握手与冲刷语义。前端为三级流水衔接：`IFU` 产出译码输入；`IDU` 完成指令展开与译码字段；`ISU` 在重命名后向 `IntegerIssueQueue` 投送微操作，并同时完成 ROB 入队与 LSQ 登记与资源分配。发射侧 `IntegerIssueQueue` 按就绪条件与端口约束向 `IntegerExecutionCluster` 多路发射；执行簇汇聚 ALU、分支与预测更新、乘除、地址生成、系统类指令以及自定义 `NNU` 等，其输出与 `MemUnit` 的访存结果一并汇入 `WBU`，再写回 `Prf`。`MemUnit` 与 `LSQ` 负责把 load/store 请求按序语义与 ROB 访存接口对齐，使乱序执行下的存储器行为仍可在提交点界定。
 
-  寄存器堆侧，`Prf` 为发射与提交提供多路读口；执行结果经一级旁路进入发射队列，提交路径上则与 `Commit` 读口合并，减少提交窗口内的 RAW 暴露。退休路径上，`ROB` 与 `Commit` 协同产生按序提交与冲刷信号：`Commit` 在误预测或异常时给出重定向 PC，`IFU` 据此更新取指流；分支预测表项的更新由整数簇中分支单元回写。`CsrFile` 对执行阶段提供 CSR 读数据，但 *写回* 仅绑定在 ROB 提交有效时，使被冲刷指令不会污染架构 CSR，与乱序语义一致。
+  寄存器堆侧，`Prf` 为发射与提交提供多路读口；执行结果经一级旁路进入发射队列，提交路径上则与 `Commit` 读口合并，减少提交窗口内的 RAW 暴露。退休路径上，`ROB` 与 `Commit` 协同产生按序提交与冲刷信号：`Commit` 在误预测或异常时给出重定向 PC，`IFU` 据此更新取指流；分支预测表项的更新由整数簇中分支单元回写。`CsrFile` 对执行阶段提供 CSR 读数据，但 *写回* 仅绑定在 ROB 提交有效时，使被冲刷指令不会污染架构 CSR。
 
   #figure(
     system-fig-core-overview,
@@ -60,7 +60,7 @@
 
   == 配置参数与默认规模
 
-  结构深度、分支预测表规模与 ISA 字符串等由 `NzeaConfig` 单点描述，在 Chisel 中经 `implicit config: NzeaConfig` 注入 `Core`、`Top` 及译码表生成逻辑，避免常量散落。`isa` 解析为 `IsaConfig` 后，决定默认是否包含 *M* 扩展、`hasWjcus0`、以及 `xlen` 等；再由 `robDepth` 等推出 `effectiveLsBufferDepth`、`lsqIdWidth`、`iqDepth` 等派生量，使缓冲深度与重命名宽度自洽。功能单元端口数（发射宽度、写回口数、ROB 访问口等）由 `FuConfig` 与扩展集合共同约束，与队列深度一并构成可调的面积—性能旋钮。下表列出常用字段的默认值，细粒度派生关系以源码为准。
+  结构深度、分支预测表规模与 ISA 字符串等由 `NzeaConfig` 单点描述，在 Chisel 中经 `implicit config: NzeaConfig` 注入 `Core`、`Top` 及译码表生成逻辑，避免常量散落。`isa` 解析为 `IsaConfig` 后，决定默认是否包含 *M* 扩展、`hasWjcus0`、以及 `xlen` 等；再由 `robDepth` 等推出 `effectiveLsBufferDepth`、`lsqIdWidth`、`iqDepth` 等派生量，使缓冲深度与重命名宽度匹配。功能单元端口数（发射宽度、写回口数、ROB 访问口等）由 `FuConfig` 与扩展集合共同约束，与队列深度一并构成可调的面积—性能参数。下表列出常用字段的默认值。
 
   #figure(
     table(
@@ -83,7 +83,7 @@
 
   == 自定义扩展 WJCUS0 与 NNU
 
-  在 `IsaConfig` 允许时，译码器注入 *custom-0* 操作码 `0001011` 上的三条指令，与仿真器 *remu* 中 `OP_WJCUS0` 及 MNIST 推理脚本对齐：`NN_LOAD_ACT`（R 型）将像素自存储装入片上激活缓冲；`NN_START`（I 型）启动推理；`NN_LOAD`（I 型）在完成路径上取回结果字。功能类型为 `Fu.NNU`，`fu_op` 域采用顺序枚举 `LoadAct` / `Start` / `Load`，以避免与共享位宽字段截断相关的译码错误（源码注释要求枚举编码连续）。
+  在 `IsaConfig` 允许时，译码器注入 *custom-0* 操作码 `0001011` 上的三条指令，与仿真器 *remu* 中 `OP_WJCUS0` 及 MNIST 推理脚本对齐：`NN_LOAD_ACT`（R 型）将像素自存储装入片上激活缓冲；`NN_START`（I 型）启动推理；`NN_LOAD`（I 型）在完成路径上取回结果字。功能类型为 `Fu.NNU`，`fu_op` 域采用顺序枚举 `LoadAct` / `Start` / `Load`，以避免与共享位宽字段截断相关的译码错误。
 
   #figure(
     table(
