@@ -15,7 +15,7 @@
     department-en: "School of Electronic and Information Engineering",
     major: "电子信息工程",
     major-en: "Electronic Information Engineering",
-    supervisor: ("钟世达 ", "教授"),
+    supervisor: ("钟世达 ", "副教授"),
     supervisor-en: "Professor Zhong Shida",
     // supervisor-ii: ("王五", "副教授"),
     // supervisor-ii-en: "Professor My Supervisor",
