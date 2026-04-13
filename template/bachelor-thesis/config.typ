@@ -5,8 +5,8 @@
   // 你可以自定义字体消除警告，先英文字体后中文字体，应传入「宋体」、「黑体」、「楷体」、「仿宋」、「等宽」
   // fonts: (楷体: (name: "Times New Roman", covers: "latin-in-cjk"), "FZKai-Z03S")),
   info: (
-    title: ("基于 RISC-V 的", "AI加速指令处理器实现"),
-    title-en: "Implementation of AI Acceleration Instruction Processor Based on RISC-V",
+    title: ("基于 Verilog 设计的", "RISC-V 人工智能加速处理器实现"),
+    title-en: "Implementation of a Verilog-Based RISC-V Processor for Artificial-Intelligence Acceleration",
     grade: "2022",
     student-id: "2022280542",
     author: "林锦晖",
