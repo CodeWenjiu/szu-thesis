@@ -4,11 +4,11 @@
 #let nnu-impl-part = [
   = 神经网络加速单元实现
 
-  本章仅围绕 *NNU* 模块展开：说明其面向 MNIST 规模全连接网络的层次与形状、片上权重组织、推理过程的状态划分与多周期流水，以及定点缩放与量化子阶段；全连接与定点推理在加速器文献中属常见基线形态#[@Sze2022Survey; @Chen2016Eyeriss]。**软件接口**依赖 *WJCUS0* 中三条指令：`NN_LOAD_ACT` 流式写入 784 维 `inputAct`，`NN_START` 触发片上推理，`NN_LOAD` 按 `rs1` 下标读回 logits 至 `rd`；助记符、格式、操作数与 GPR 写回约定见「系统总体设计」@tbl:wjcus0，`NnInput` 与流水线的对接在 @fig:nnu-hw-structure 中概括。处理器核其余部件及总线关系已在该章说明，此处不再重复。
+  本章仅围绕 *NNU* 模块展开：说明其面向 MNIST 规模全连接网络的层次与形状、片上权重组织、推理过程的状态划分与多周期流水，以及定点缩放与量化子阶段；全连接结构与定点推理在加速器研究中属于典型的基准形态#[@Sze2022Survey; @Chen2016Eyeriss]。**软件接口**依赖 *WJCUS0* 中三条指令：`NN_LOAD_ACT` 流式写入 784 维 `inputAct`，`NN_START` 触发片上推理，`NN_LOAD` 按 `rs1` 下标读取 logits 至 `rd`；助记符、格式、操作数与 GPR 写回约定见「系统总体设计」@tbl:wjcus0，`NnInput` 与流水线的对接在 @fig:nnu-hw-structure 中概括。处理器核其余部件及总线关系已在第三章说明，此处不再重复。
 
   == 硬件模块结构
 
-  @fig:nnu-hw-structure 自上而下给出 NNU 在 RTL 中的划分：对外为 `PipeIO(NnInput)` 入队、`PipeIO(PrfWriteBundle)` 写回与 `Valid(RobEntryStateUpdate)` 完成握手；片内以四态顶层状态机与 `inferPhase`（0…8）及 `rowDotLatch`、`quantStage`、`macWriteStage` 等子阶段寄存器协同推进；三层 `SyncReadMem` 按行读出与并行点积宽度对齐的权重向量，与 `inputAct`、`fc1Act`、`fc2Act` 等激活寄存配对；点积树、`macWriteStage` 下的 Q16 定标与 `quantStage` 下的饱和量化构成主数据通路；`sDone` 时与 ROB 及取回路径衔接。下文先按张量形状与存储命名说明网络拓扑，再分节展开权重初始化、指令语义与推理子阶段。
+  @fig:nnu-hw-structure 展示了 NNU 在 RTL 中的层次划分：对外为 `PipeIO(NnInput)` 输入、`PipeIO(PrfWriteBundle)` 写回与 `Valid(RobEntryStateUpdate)` 完成握手；片内以四态顶层状态机与 `inferPhase`（0…8）及 `rowDotLatch`、`quantStage`、`macWriteStage` 等子阶段寄存器协同推进；三层 `SyncReadMem` 按行读出与并行点积宽度对齐的权重向量，与 `inputAct`、`fc1Act`、`fc2Act` 等激活寄存器配合；点积树、`macWriteStage` 下的 Q16 定标与 `quantStage` 下的饱和量化构成主数据通路；`sDone` 时与 ROB 及结果读取路径衔接。下文先按张量形状与存储命名说明网络拓扑，再分节展开权重初始化、指令语义与推理子阶段。
 
   #figure(
     nnu-fig-hw-structure,
@@ -17,7 +17,7 @@
 
   == 网络结构与计算路径
 
-  实现采用三层全连接：第一层 $784 times 256$，第二层 $256 times 128$，第三层 $128 times 10$，即输入为 $28 times 28$ 灰度像素展平向量，输出为 10 类 logits。激活在层间采用 ReLU 思路（实现中以饱和与量化写回字节激活）；层内完成向量—矩阵行乘加后，经 Q16 定点缩放将累加结果映射到后续阶段可用的动态范围。@fig:nnu-fc-pipeline 概括各层形状与权重/激活寄存器在命名上的对应关系；@tbl:nnu-sram 给出 `NnuSramDims` 中的静态尺度。
+  实现采用三层全连接：第一层 $784 times 256$，第二层 $256 times 128$，第三层 $128 times 10$，即输入为 $28 times 28$ 灰度像素展平向量，输出为 10 类 logits。激活在层间采用 ReLU 方案（实现中以饱和与量化写回字节激活）；层内完成向量—矩阵行乘加后，经 Q16 定点缩放将累加结果映射到后续阶段可用的动态范围。@fig:nnu-fc-pipeline 概括各层形状与权重/激活寄存器在命名上的对应关系；@tbl:nnu-sram 给出 `NnuSramDims` 中的静态尺度。
 
   #figure(
     nnu-fig-fc-pipeline,
@@ -38,7 +38,7 @@
 
   == 权重存储与初始化
 
-  各层权重分别置于 `SyncReadMem`：`fc1W`、`fc2W`、`fc3W` 的深与行宽与上表一致；一行对应一次行向点积所需的全部权重，读口宽度与 `Vec(Fc*Cols, UInt(8.W))` 对齐。综合时通过 `loadMemoryFromFile` 以 Hex 载入。下列代码展示维度对象、存储声明与初始化方式。
+  各层权重分别实例化为 `SyncReadMem`：`fc1W`、`fc2W`、`fc3W` 的深度与行宽与上表一致；一行对应一次行向点积所需的全部权重，读端口宽度与 `Vec(Fc*Cols, UInt(8.W))` 对齐。综合时通过 `loadMemoryFromFile` 以 Hex 格式载入。下列代码展示维度对象、存储声明与初始化方式。
 
   #figure(
     ```scala
