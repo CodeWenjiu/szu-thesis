@@ -14,11 +14,10 @@
 
   顶层 `Top` 将「处理器核」与「片外/主机侧世界」的边界固定在两套互斥封装上，由 `NzeaConfig.platform`（`sim` 与 `yosys`）择一实例化。*仿真路径*下，`Core` 的取指端口、数据端口与提交消息分别经 `IbusDpiBridge`、`DbusDpiBridge`、`CommitDpiBridge` 导出为 DPI：C/C++ 侧可实现周期近似或事务化的存储器与设备模型，并在同一进程中观测提交序与重定向，适合搭建指令级或联合软件回归。*综合路径*下，上述信号直接以 `ibus`、`dbus`、`commit_msg` 形式暴露，便于在 SoC 中挂接 ROM/SRAM 控制器、一致性互连或封装为黑盒；核内微架构与时序边界不因桥接方式而改变。
 
-  两种封装共享同一份 `Core` RTL，避免「仿真一套、综合另一套」的分叉；差异仅在于 IO 是否经过 DPI 适配，有利于保持功能等价与验证口径统一。下列 Chisel 风格伪代码与 `Top.scala` 中 `config.platform` 分支一致（英文注释；`scala` 语法高亮），抽象掉包名与位宽细节，仅突出「Yosys 暴露核口 / 其余走 DPI」的分化。
+  两种封装共享同一份 `Core` RTL，避免「仿真一套、综合另一套」的分叉；差异仅在于 IO 是否经过 DPI 适配，有利于保持功能等价与验证口径统一。下列 Chisel 风格伪代码与 `Top.scala` 中 `config.platform` 分支一致，抽象掉包名与位宽细节，仅突出「Yosys 暴露核口 / 其余走 DPI」的分化。
 
   #figure(
     ```scala
-    /** Top wrapper: Sim ≈ Core + DPI; Yosys ≈ Core IO exposed (matches Top.scala). */
     class TopSketch(implicit config: NzeaConfig) extends Module {
       val addrW = config.width
       val dataW = config.width
@@ -83,18 +82,20 @@
 
   == 自定义扩展 WJCUS0 与 NNU
 
-  在 `IsaConfig` 允许时，译码器注入 *custom-0* 操作码 `0001011` 上的三条指令，与仿真器 *remu* 中 `OP_WJCUS0` 及 MNIST 推理脚本对齐：`NN_LOAD_ACT`（R 型）将像素自存储装入片上激活缓冲；`NN_START`（I 型）启动推理；`NN_LOAD`（I 型）在完成路径上取回结果字。功能类型为 `Fu.NNU`，`fu_op` 域采用顺序枚举 `LoadAct` / `Start` / `Load`，以避免与共享位宽字段截断相关的译码错误。
+  在 `IsaConfig.hasWjcus0` 为真时，前端译码表追加 **三条** 神经网络相关指令，同属 RISC-V 预留的 *custom-0* 类：7 位操作码固定为 `0001011`（与手册中自定义槽约定一致#[@Waterman2019RISCV]）。指令命名、机器编码与仿真器 *remu* 之 `OP_WJCUS0`、MNIST 内联汇编路径一一对齐，便于二进制与波形联合调试。译码输出功能类型为 `Fu.NNU`，微操作携带 `NnOp` 三分支；`fu_op` 在硬件上取 **0、1、2 的顺序枚举**（`LoadAct` / `Start` / `Load`），以避免与其它功能单元共享窄位字段时，把 `Load` 误截断为 `LoadAct` 而导致 **不写回 GPR** 一类静默错误（源码中对此有专门说明）。
+
+  三条指令在**软件可见行为**上的分工如下：`NN_LOAD_ACT` 把宿主准备好的量化像素流写入 NNU 内部 `inputAct`；`NN_START` 在参数与激活就绪后启动片上多周期推理状态机；`NN_LOAD` 在推理完成路径上按下标读回某一维 logit 并写入整数寄存器堆，供后续标量代码参与比较或后处理。均经乱序核统一分配物理寄存器、入 ROB、按序提交，与整数/访存指令在同一精确异常模型下交织执行。
 
   #figure(
     table(
-      columns: (1.1fr, 0.9fr, 1.2fr, 2fr),
-      align: (left, left, left, left),
-      table.header([*助记符*], [*格式*], [*NnOp*], [*作用（与译码一致）*]),
-      [`NN_LOAD_ACT`], [R], [`LoadAct`], [自存储装载激活；不写回 GPR],
-      [`NN_START`], [I], [`Start`], [启动推理状态机；不写回 GPR],
-      [`NN_LOAD`], [I], [`Load`], [推理完成后取回结果至目标物理寄存器],
+      columns: (1fr, 0.55fr, 1.55fr, 0.75fr, 1.6fr),
+      align: (left, center, left, center, left),
+      table.header([*助记符*], [*格式*], [*操作数（架构约定）*], [*NnOp*], [*作用与 GPR 写回*]),
+      [`NN_LOAD_ACT`], [R], [`rs1`：像素下标（$0 dots 783$）；`rs2`：像素字节（取低 8 位）], [`LoadAct`], [合法下标时写 `inputAct`；**不写回** GPR],
+      [`NN_START`], [I], [不读 `rs1`/`rs2`；机器码与 remu 约定字 `0x0000100b` 一致], [`Start`], [清零行号与子阶段后进入推理；**不写回** GPR],
+      [`NN_LOAD`], [I], [`rs1`：logit 下标（RTL 夹紧到 $0 dots 9$）；`rd`：目标寄存器], [`Load`], [读 `logits` 元素；**写回** `rd`（经重命名至 PRF）],
     ),
-    caption: [WJCUS0 自定义神经网络相关指令],
+    caption: [WJCUS0 三条自定义指令：格式、操作数与写回],
   ) <wjcus0>
 
   `NNU` 模块以三层全连接（MNIST 规模：`784→256→128→10`）组织权重：每层权重置于 `SyncReadMem`，由 hex 文件初始化；行方向并行读取后与激活做点积与定标，中间经 ReLU 与量化子序列；顶层用有限状态机区分空闲、装载激活、推理与完成写回，并用 `inferPhase` 等多组子计数器驱动多周期流水阶段（如行点积与 `SyncReadMem` 读延迟对齐、`quantStage` / `macWriteStage` 等）。冲刷时回到空闲态。

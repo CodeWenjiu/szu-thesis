@@ -4,7 +4,7 @@
 #let nnu-impl-part = [
   = 神经网络加速单元实现
 
-  本章仅围绕 *NNU*）模块展开：说明其面向 MNIST 规模全连接网络的层次与形状、片上权重组织、推理过程的状态划分与多周期流水，以及定点缩放与量化子阶段；全连接与定点推理在加速器文献中属常见基线形态#[@Sze2022Survey; @Chen2016Eyeriss]。处理器核其余部件及总线关系已在「系统总体设计」中说明，此处不再重复。
+  本章仅围绕 *NNU* 模块展开：说明其面向 MNIST 规模全连接网络的层次与形状、片上权重组织、推理过程的状态划分与多周期流水，以及定点缩放与量化子阶段；全连接与定点推理在加速器文献中属常见基线形态#[@Sze2022Survey; @Chen2016Eyeriss]。**软件接口**依赖 *WJCUS0* 中三条指令：`NN_LOAD_ACT` 流式写入 784 维 `inputAct`，`NN_START` 触发片上推理，`NN_LOAD` 按 `rs1` 下标读回 logits 至 `rd`；助记符、格式、操作数与 GPR 写回约定见「系统总体设计」@tbl:wjcus0，`NnInput` 与流水线的对接在 @fig:nnu-hw-structure 中概括。处理器核其余部件及总线关系已在该章说明，此处不再重复。
 
   == 硬件模块结构
 
@@ -63,7 +63,7 @@
 
   == 主状态与指令语义（模块内）
 
-  `NnOp` 在模块内解释为 `LoadAct`、`Start`、`Load` 三种枚举（须为 0、1、2 连续编码，避免译码字段截断）。顶层状态机为 `sIdle`、`sLoadActStore`、`sInfer`、`sDone`；@fig:nnu-fsm 给出主迁移关系，细节以 RTL 为准。
+  模块入口 `NnInput` 中的 `nnOp` 与 @tbl:wjcus0 中 `NnOp` 列一一对应；架构寄存器侧的操作数在发射时已解析为 `rs1`/`rs2` 及写回地址 `p_rd`（由重命名提供），与表中「操作数（架构约定）」列一致。`NnOp` 在模块内解释为 `LoadAct`、`Start`、`Load` 三种枚举（须为 0、1、2 连续编码，与译码 `fu_op` 位宽及掩码一致）。顶层状态机为 `sIdle`、`sLoadActStore`、`sInfer`、`sDone`；@fig:nnu-fsm 给出主迁移关系，细节以 RTL 为准。
 
   #figure(
     nnu-fig-fsm,

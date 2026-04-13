@@ -6,4 +6,4 @@
 #let nnu-fig-fsm = image("figures/fsm.excalidraw.svg", width: 100%)
 
 /// NNU 模块内部：IO、控制、权重 SRAM、寄存与数据通路（依据 `NNU.scala`）
-#let nnu-fig-hw-structure = image("figures/nnu-hw-structure.excalidraw.svg", width: 100%)
+#let nnu-fig-hw-structure = image("figures/nnu-hw-structure.excalidraw.svg", width: 94%)
